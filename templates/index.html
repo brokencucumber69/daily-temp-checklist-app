@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Temperature Checklist</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        h2 { margin-top: 40px; }
+        input[type="text"] { width: 100px; }
+        form.inline { display: inline; }
+    </style>
+</head>
+<body>
+    <h1>Temperature Checklist - {{ today }}</h1>
+
+    <form method="POST" action="/save">
+        {% for category, items_list in items.items() %}
+            <h2>{{ category }}</h2>
+            <table border="1" cellpadding="5">
+                <tr><th>Item</th><th>Morning</th><th>Afternoon</th></tr>
+                {% for item in items_list %}
+                    <tr>
+                        <td>{{ item }}</td>
+                        <td><input type="text" name="{{ category }}" value="{{ today_data.get(category, [])[0] if today_data.get(category) }}"></td>
+                        <td><input type="text" name="{{ category }}" value="{{ today_data.get(category, [])[1] if today_data.get(category) }}"></td>
+                    </tr>
+                {% endfor %}
+            </table>
+            <form method="POST" action="/remove-item" class="inline">
+                <input type="hidden" name="category" value="{{ category }}">
+                <input type="text" name="item" placeholder="Item to remove">
+                <button type="submit">Remove</button>
+            </form>
+            <form method="POST" action="/add-item" class="inline">
+                <input type="hidden" name="category" value="{{ category }}">
+                <input type="text" name="item" placeholder="New item">
+                <button type="submit">Add</button>
+            </form>
+        {% endfor %}
+        <br><br>
+        <button type="submit">Save Temperatures</button>
+    </form>
+
+    <form method="POST" action="/new-day">
+        <button type="submit">Start New Day</button>
+    </form>
+</body>
+</html>
